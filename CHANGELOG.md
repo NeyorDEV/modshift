@@ -6,6 +6,8 @@ All notable changes to ModShift are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
 ### Added
 
 - `analyze --fail-on <statuses>`: exit with code 1 when a mod has one of the listed statuses, for CI.
@@ -117,6 +119,7 @@ Found while testing against the real Modrinth API (Fabulously Optimized 1.21.1 â
   by Zoomify's single Fabric + NeoForge file) is no longer reported as missing for the target;
   a warning explains why it was ignored.
 
-[Unreleased]: https://github.com/NeyorDEV/ModShift/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/NeyorDEV/ModShift/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/NeyorDEV/ModShift/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/NeyorDEV/ModShift/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/NeyorDEV/ModShift/releases/tag/v0.1.0
