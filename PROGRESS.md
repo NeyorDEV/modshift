@@ -68,7 +68,7 @@ the previous one, with its own draft PR whose base is the previous branch:
 - Since then, **one branch per fix from `main`, one PR into `main`, merged with a merge commit**
   once CI is green: NeyorDEV/ModShift#17 to NeyorDEV/ModShift#21 (first real run),
   NeyorDEV/ModShift#22 (release 0.1.0), NeyorDEV/ModShift#23 to NeyorDEV/ModShift#25 (second real
-  run), NeyorDEV/ModShift#26 (release 0.1.1). Two PRs adding to the CHANGELOG's `Unreleased`
+  run), NeyorDEV/ModShift#26 (release 0.1.1), NeyorDEV/ModShift#29 (features + release 0.2.0). Two PRs adding to the CHANGELOG's `Unreleased`
   conflict once the first is merged: merge `main` into the second and keep both entries.
 - PR NeyorDEV/ModShift#1 (old branch `claude/great-galileo-gi0422`) is closed and superseded by
   #2.
@@ -80,11 +80,12 @@ the previous one, with its own draft PR whose base is the previous branch:
 
 - Done: GitHub Pages enabled, merged branches deleted (including `claude/great-galileo-gi0422`),
   real runs (Fabric `.mrpack`, CurseForge export with a key), 0.1.0 published on npm.
-- **Publish 0.1.1** if not done yet (NeyorDEV/ModShift#26 is merged):
-  1. `git checkout main && git pull && git tag v0.1.1 && git push origin v0.1.1`: the `Release`
-     workflow re-runs the checks and creates the GitHub release from the CHANGELOG;
-  2. `git checkout v0.1.1 && npm ci && npm publish` (2FA code), then `git checkout main`;
-  3. check from another folder: `npm view modshift version` prints `0.1.1`.
+- Done: 0.1.1 and 0.2.0 published on npm, tags `v0.1.1` and `v0.2.0` pushed, GitHub releases created.
+- **Publishing a version**: after the release PR is merged, `git checkout main && git pull && git tag
+vX.Y.Z && git push origin vX.Y.Z` (the `Release` workflow creates the GitHub release from the
+  CHANGELOG), then `git checkout vX.Y.Z && npm ci && npm publish` (needs `npm login` and a 2FA
+  code; a 404 on the `PUT` means not logged in), then `git checkout main` and check
+  `npm view modshift version`.
 - **Release procedure** for the next versions: entries go under `Unreleased` in each fix PR; the
   release PR moves them to `## [x.y.z] - date`, updates the compare links, runs
   `npm version x.y.z --no-git-tag-version`, updates `src/version.ts`, then `npm run build &&
@@ -101,12 +102,11 @@ npm run docs:cli`. The `Release` workflow checks the tag against `package.json`,
 
 ## Next steps
 
-**All phases (1–22) are merged, 0.1.0 is on npm and 0.1.1 is ready to publish.** Next:
+**All phases (1–22) are merged and 0.2.0 is on npm.** Next:
 
-1. Publish 0.1.1 (manual actions above).
-2. Real runs still missing: a Forge or NeoForge pack (cross-loader, compatibility layers), the
+1. Real runs still missing: a Forge or NeoForge pack (cross-loader, compatibility layers), the
    GitHub Action on a real pull request, the GitHub Releases source.
-3. Then pick from "Ideas for later". Natural follow-ups:
+2. Then pick from "Ideas for later". Natural follow-ups:
    - `--side` in `interactive` and the web UI; the source registry in the web UI;
    - a `--no-compat-layers` CLI flag if users find the hints noisy;
    - downloading and hashing GitHub release assets on explicit request, so they could enter a
@@ -157,7 +157,7 @@ docs:pages` and commit the regenerated `docs/guide/` pages, or CI fails.
   Commander calls `process.exit` on unknown options: in tests, call `runInteractive` directly to
   test those cases.
 
-## Done after 0.1.1 (unreleased)
+## Done in 0.2.0
 
 - `analyze --fail-on <statuses>` (exit code 1, for CI).
 - `migrate --loader-version latest` (Fabric/Quilt meta, NeoForge/Forge Maven; checked against the
