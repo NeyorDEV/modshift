@@ -6,6 +6,19 @@ All notable changes to ModShift are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `analyze --fail-on <statuses>`: exit with code 1 when a mod has one of the listed statuses, for CI.
+- `migrate --loader-version latest`: looks up the newest loader version for the target Minecraft
+  version (Fabric/Quilt meta, NeoForge/Forge Maven).
+- Resource packs and shaders listed in a `.mrpack` index are now checked on Modrinth (by hash) and
+  updated like mods; ones unknown to Modrinth are kept unchanged.
+
+### Changed
+
+- The GitHub Action installs ModShift from npm (same version as the action) instead of building it
+  on every run, and falls back to a build when that version is not published.
+
 ## [0.1.1] - 2026-10-21
 
 Fixes found while testing a real CurseForge pack (SkyBlock Enhanced 5.4.1, Fabric 26.2 → 26.3).

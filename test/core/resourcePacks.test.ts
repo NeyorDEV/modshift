@@ -147,3 +147,43 @@ describe('resource packs listed among the mods', () => {
     ]);
   });
 });
+
+describe('resource packs listed in a .mrpack index', () => {
+  const indexFile = (name: string, hash: string) => ({
+    path: `resourcepacks/${name}`,
+    hashes: { sha1: hash.repeat(20), sha512: hash.repeat(64) },
+    downloads: ['https://cdn.modrinth.com/data/x/old.zip'],
+    fileSize: 1000,
+  });
+  const mrpack = (): ModPack => ({
+    source: 'mrpack',
+    minecraftVersion: '1.20.1',
+    loader: 'fabric',
+    mods: [entry('faithful-old.zip', 'b6'), entry('hand-made.zip', 'f9')],
+    indexFiles: [indexFile('faithful-old.zip', 'b6'), indexFile('hand-made.zip', 'f9')],
+    otherFiles: [],
+    warnings: [],
+  });
+
+  it('updates a pack known to Modrinth and keeps one it does not know unchanged', async () => {
+    const { client } = createFakeClient(catalog());
+    const result = await analyzePack(
+      mrpack(),
+      { minecraftVersion: '1.21.1', loader: 'fabric' },
+      client,
+    );
+    // Seul le pack connu est analysé ; l'autre devient un « autre fichier ».
+    expect(result.mods.map((m) => [m.fileName, m.status])).toEqual([
+      ['faithful-old.zip', 'update-found'],
+    ]);
+    expect(result.otherFilesCount).toBe(1);
+
+    const source = mrpack();
+    const plan = buildMigrationPlan(source, result, { loaderVersion: '0.16.5' });
+    const paths = plan.index.files.map((f) => f.path);
+    expect(paths).toContain('resourcepacks/v2faith.zip');
+    expect(paths).toContain('resourcepacks/hand-made.zip');
+    // L'ancien fichier est remplacé, pas dupliqué.
+    expect(paths).not.toContain('resourcepacks/faithful-old.zip');
+  });
+});

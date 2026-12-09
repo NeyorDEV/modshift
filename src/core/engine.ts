@@ -6,6 +6,7 @@ import type { ModrinthProject, ModrinthVersion } from '../modrinth/types.js';
 import type { Loader, MigrationTarget, ModEntry, ModPack } from '../types.js';
 import { DEFAULT_CONCURRENCY, mapConcurrent } from '../concurrency.js';
 import { findAlternatives } from './alternatives.js';
+import { isContentZipPath } from '../input/mrpack.js';
 import { CONTENT_LABELS, contentTypeOf, loadersFor } from './contentTypes.js';
 import { resolveDependencies, type SelectedVersion } from './dependencies.js';
 import {
@@ -130,6 +131,17 @@ export async function analyzePack(
 
   progress(`Identifying ${pack.mods.length} mod file(s) on Modrinth…`);
   const byHash = await identifyByHash(api, pack.mods);
+  // Un pack de ressources ou un shader d'un .mrpack inconnu de Modrinth (créé à la main) n'est pas
+  // un « mod introuvable » : il reste un fichier du pack, repris tel quel.
+  const isUnknownContent = (e: ModEntry) =>
+    e.origin === 'index' && isContentZipPath(e.path) && !byHash.has(e);
+  if (pack.mods.some(isUnknownContent)) {
+    pack = {
+      ...pack,
+      mods: pack.mods.filter((e) => !isUnknownContent(e)),
+      otherFiles: [...pack.otherFiles, ...pack.mods.filter(isUnknownContent).map((e) => e.path)],
+    };
+  }
   const projects = new Map(
     (await api.getProjects([...new Set([...byHash.values()].map((v) => v.project_id))])).map(
       (p) => [p.id, p],

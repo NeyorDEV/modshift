@@ -5,3 +5,5 @@ coverage/
 .modshift-cache/
 docs/.vitepress/cache
 docs/.vitepress/dist
+MIGRATION_REPORT.md
+*.mrpack

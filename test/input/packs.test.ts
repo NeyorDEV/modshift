@@ -45,20 +45,19 @@ describe('parseMrpack', () => {
       ['mods/modmenu-7.2.2.jar', 'index'],
       ['mods/old-minimap-1.0.jar', 'index'],
       ['mods/mystery-mod.jar', 'index'],
+      ['resourcepacks/faithful.zip', 'index'],
       ['mods/local-mod.jar', 'override'],
     ]);
     expect(pack.mods[0]?.hashes.sha1).toBe('1'.repeat(40));
     expect(pack.mods[0]?.env).toEqual({ client: 'required', server: 'unsupported' });
-    const local = pack.mods[5];
+    const local = pack.mods[6];
     expect(local?.hashes.sha1).toMatch(/^[0-9a-f]{40}$/);
     expect(local?.metadata[0]).toMatchObject({ loader: 'fabric', modId: 'localmod' });
   });
 
   it('keeps non-mod files and rejects unsafe paths', () => {
-    expect(pack.otherFiles).toEqual([
-      'overrides/config/sodium-options.json',
-      'resourcepacks/faithful.zip',
-    ]);
+    expect(pack.otherFiles).toEqual(['overrides/config/sodium-options.json']);
+    expect(pack.indexFiles?.map((f) => f.path)).toContain('resourcepacks/faithful.zip');
     expect(pack.warnings).toEqual(['fixture.mrpack: ignoring unsafe path "../escape.jar"']);
   });
 

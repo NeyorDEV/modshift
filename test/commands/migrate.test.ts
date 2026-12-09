@@ -52,11 +52,9 @@ describe('modshift migrate', () => {
       'mods/v2cloth.jar',
       'mods/v2fapi.jar',
       'mods/v2sodium.jar',
-    ]);
-    expect(migrated.otherFiles).toEqual([
-      'overrides/config/sodium-options.json',
       'resourcepacks/faithful.zip',
     ]);
+    expect(migrated.otherFiles).toEqual(['overrides/config/sodium-options.json']);
 
     const report = await readFile(join(dir, 'out', 'MIGRATION_REPORT.md'), 'utf8');
     expect(report).toContain('## Excluded mods');

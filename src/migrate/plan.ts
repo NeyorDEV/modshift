@@ -157,6 +157,8 @@ export function buildMigrationPlan(
   const droppedFiles: MigrationPlan['droppedFiles'] = [];
   const projectIds = new Set<string>();
   const paths = new Set<string>();
+  // Chemins d'origine traités (repris, mis à jour, exclus) : leur fichier d'index n'est pas conservé.
+  const handledPaths = new Set<string>();
 
   // Ajoute un mod s'il n'est pas déjà présent (même projet ou même chemin).
   const add = (mod: Omit<PlannedMod, 'file'>, env: MrpackFile['env']): boolean => {
@@ -205,6 +207,7 @@ export function buildMigrationPlan(
       }),
     );
     if (excludeRule) {
+      handledPaths.add(mod.path);
       excluded.push({
         ...mod,
         reason: `Excluded by modshift.config.json (rule "${excludeRule}").`,
@@ -218,6 +221,7 @@ export function buildMigrationPlan(
       mod.targetVersion
     ) {
       if (!keepForSide(mod.project.title, mod.side)) {
+        handledPaths.add(mod.path);
         excluded.push({ ...mod, reason: sideReason(mod.side) });
         removedTitles.add(mod.project.title);
         continue;
@@ -236,7 +240,8 @@ export function buildMigrationPlan(
         },
         env,
       );
-      if (!ok) excluded.push(mod);
+      if (ok) handledPaths.add(mod.path);
+      else excluded.push(mod);
       continue;
     }
     const adopted = mod.adoptedAlternative;
@@ -283,6 +288,7 @@ export function buildMigrationPlan(
 
   const keptFiles: MrpackFile[] = [];
   for (const file of pack.indexFiles ?? []) {
+    if (handledPaths.has(file.path)) continue;
     const kept = keptIndexFile(file);
     if ('error' in kept) {
       droppedFiles.push({ path: file.path, reason: kept.error });

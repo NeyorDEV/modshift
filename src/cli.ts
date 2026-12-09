@@ -68,6 +68,10 @@ export function buildProgram(io: CliIo = defaultIo): Command {
     .option('-f, --format <format>', 'report format: table, json or markdown', 'table')
     .option('-o, --output <file>', 'write the report to a file instead of stdout')
     .option('--no-color', 'disable colors in the table report')
+    .option(
+      '--fail-on <statuses>',
+      'exit with code 1 if a mod has one of these statuses (comma-separated, e.g. not-found,alternative-suggested)',
+    )
     .action(guarded((pack: string, options) => runAnalyze(pack, options, io)));
 
   withCommonOptions(
@@ -78,7 +82,7 @@ export function buildProgram(io: CliIo = defaultIo): Command {
     .requiredOption('--out <file>', 'output .mrpack file')
     .option(
       '--loader-version <version>',
-      'target loader version (required unless the source pack uses the same loader and Minecraft version)',
+      'target loader version, or "latest" to look it up (required unless the source pack uses the same loader and Minecraft version)',
     )
     .option(
       '--include-alternatives',

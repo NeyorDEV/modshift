@@ -30,6 +30,8 @@ What this means in practice:
 
 ## Method
 
+# Benchmarks
+
 `npm run bench` builds ModShift, then runs `bench/run.mjs`. Options:
 `node bench/run.mjs --sizes 200,500 --latency 0,20 --concurrency 1,4,8 --runs 5 [--json]`.
 

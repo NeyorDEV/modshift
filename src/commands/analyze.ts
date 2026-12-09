@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { analyzePack } from '../core/engine.js';
 import type { ModrinthApi } from '../core/refs.js';
-import type { AnalysisResult } from '../core/types.js';
+import { type AnalysisResult, MOD_STATUSES, type ModStatus } from '../core/types.js';
 import { CONFIG_FILE, ConfigError, loadConfig, type ModShiftConfig } from '../config/config.js';
 import type { Prompter } from '../interactive/prompter.js';
 import { loadPack } from '../input/index.js';
@@ -30,6 +30,8 @@ export interface AnalyzeCommandOptions {
   config?: string | false;
   format: string;
   output?: string;
+  // Statuts (séparés par des virgules) qui font sortir en code 1, ex. « not-found ».
+  failOn?: string;
   offline: boolean;
   cache: boolean;
   cacheDir?: string;
@@ -99,6 +101,22 @@ function parseFormat(format: string): ReportFormat {
   return alias as ReportFormat;
 }
 
+export function parseFailOn(value: string | undefined): ModStatus[] {
+  if (!value) return [];
+  return value
+    .split(',')
+    .map((part) => part.trim().toLowerCase())
+    .filter(Boolean)
+    .map((status) => {
+      if (!(MOD_STATUSES as readonly string[]).includes(status)) {
+        throw new UsageError(
+          `Invalid --fail-on status "${status}" (expected: ${MOD_STATUSES.join(', ')})`,
+        );
+      }
+      return status as ModStatus;
+    });
+}
+
 export function parseSide(value: string): TargetSide {
   const normalized = value.trim().toLowerCase();
   if (!(TARGET_SIDES as readonly string[]).includes(normalized)) {
@@ -135,6 +153,7 @@ export async function runAnalyze(
 ): Promise<AnalysisResult> {
   const format = parseFormat(options.format);
   const maxAlternatives = parseMaxAlternatives(options.maxAlternatives);
+  const failOn = parseFailOn(options.failOn);
   const session = createSession(options, io);
   const { config, target, side } = await loadSettings(
     options,
@@ -164,6 +183,11 @@ export async function runAnalyze(
     session.logger.info(`Report written to ${options.output}`);
   } else {
     io.stdout(report);
+  }
+  const failing = failOn.filter((status) => result.mods.some((mod) => mod.status === status));
+  if (failing.length > 0) {
+    session.logger.info(`Failing: found mod(s) with status ${failing.join(', ')} (--fail-on).`);
+    io.setExitCode(1);
   }
   return result;
 }

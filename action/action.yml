@@ -68,20 +68,30 @@ runs:
       with:
         node-version: ${{ inputs.node-version }}
 
-    # ModShift n'est pas publié sur npm : il est construit depuis le dépôt de l'action.
-    - name: Build ModShift
+    # Installe depuis npm la version du dépôt de l'action (rapide, sans devDependencies) ; si elle
+    # n'est pas (encore) publiée, par exemple en suivant « main », construit depuis le dépôt.
+    - name: Install ModShift
+      id: install
       shell: bash
       working-directory: ${{ github.action_path }}/..
       run: |
-        npm ci --no-audit --no-fund
-        npm run build
+        version=$(node -p "require('./package.json').version")
+        prefix="$RUNNER_TEMP/modshift"
+        if npm install --prefix "$prefix" --no-audit --no-fund "modshift@$version"; then
+          echo "root=$prefix/node_modules/modshift" >> "$GITHUB_OUTPUT"
+        else
+          echo "modshift@$version is not on npm: building from the repository"
+          npm ci --no-audit --no-fund
+          npm run build
+          echo "root=$PWD" >> "$GITHUB_OUTPUT"
+        fi
 
     # Entrées passées par variables d'environnement (pas d'interpolation dans le script).
     - name: Check the pack
       id: check
       shell: bash
       env:
-        MODSHIFT_ROOT: ${{ github.action_path }}/..
+        MODSHIFT_ROOT: ${{ steps.install.outputs.root }}
         MODSHIFT_PACK: ${{ inputs.pack }}
         MODSHIFT_MC: ${{ inputs.mc }}
         MODSHIFT_LOADER: ${{ inputs.loader }}
