@@ -53,8 +53,9 @@ jobs:
 
 ## Notes
 
-- ModShift is built from the action's repository on each run (`npm ci && npm run build`, about a
-  minute), since it is not on npm yet.
+- ModShift is installed from npm at the version of the action's repository (a few seconds). If that
+  version is not published (for example when following `main`), it is built from the repository
+  (`npm ci && npm run build`, about a minute).
 - The API cache lives in the runner's temporary folder; it is not kept between runs.
 - **Pull requests from forks** get a read-only token: the comment cannot be posted, a warning is
   shown and the report stays in the job summary.

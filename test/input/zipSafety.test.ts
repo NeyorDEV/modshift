@@ -100,6 +100,6 @@ describe('path safety', () => {
   });
 
   it('still reads regular packs', () => {
-    expect(parseMrpack(packFixture('mrpack-fabric'), 'ok.mrpack').mods).toHaveLength(6);
+    expect(parseMrpack(packFixture('mrpack-fabric'), 'ok.mrpack').mods).toHaveLength(7);
   });
 });

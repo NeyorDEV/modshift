@@ -1,6 +1,6 @@
 # Command-line reference
 
-Generated from `modshift <command> --help` (ModShift 0.1.1). Regenerate with
+Generated from `modshift <command> --help` (ModShift 0.2.0). Regenerate with
 `npm run build && npm run docs:cli`. Explanations and examples are in the README.
 
 ## `modshift`
@@ -69,6 +69,9 @@ Options:
                           "table")
   -o, --output <file>     write the report to a file instead of stdout
   --no-color              disable colors in the table report
+  --fail-on <statuses>    exit with code 1 if a mod has one of these statuses
+                          (comma-separated, e.g.
+                          not-found,alternative-suggested)
   -h, --help              display help for command
 ```
 
@@ -110,8 +113,9 @@ Options:
                               stderr (default: false)
   -q, --quiet                 no progress messages on stderr (default: false)
   --out <file>                output .mrpack file
-  --loader-version <version>  target loader version (required unless the source
-                              pack uses the same loader and Minecraft version)
+  --loader-version <version>  target loader version, or "latest" to look it up
+                              (required unless the source pack uses the same
+                              loader and Minecraft version)
   --include-alternatives      include the best alternative for mods without a
                               compatible version (suggestions, to verify)
                               (default: false)

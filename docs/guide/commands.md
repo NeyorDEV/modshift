@@ -35,21 +35,22 @@ detected from the archive's content, not its extension.
 
 ## `analyze`
 
-| Option                  | Description                                               |
-| ----------------------- | --------------------------------------------------------- |
-| `-f, --format <format>` | `table` (default), `json` or `markdown` (`md`).           |
-| `-o, --output <file>`   | Write the report to a file instead of stdout.             |
-| `--no-color`            | Plain table without colors (`NO_COLOR` is also honoured). |
+| Option                  | Description                                                                                                    |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `-f, --format <format>` | `table` (default), `json` or `markdown` (`md`).                                                                |
+| `-o, --output <file>`   | Write the report to a file instead of stdout.                                                                  |
+| `--no-color`            | Plain table without colors (`NO_COLOR` is also honoured).                                                      |
+| `--fail-on <statuses>`  | Exit with code 1 if a mod has one of these statuses (comma-separated, e.g. `not-found,alternative-suggested`). |
 
 ## `migrate`
 
-| Option                       | Description                                                                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `--out <file.mrpack>`        | Output pack (required). `MIGRATION_REPORT.md` is written in the same folder.                                                   |
-| `--loader-version <version>` | Target loader version written into the pack. Needed unless the source pack already uses the same loader and Minecraft version. |
-| `--include-alternatives`     | Include the best alternative for each mod without a version. It stays flagged as a suggestion in the report.                   |
-| `--dry-run`                  | Show what would be done; write nothing.                                                                                        |
-| `--force`                    | Overwrite `--out` if it exists.                                                                                                |
+| Option                       | Description                                                                                                                                                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--out <file.mrpack>`        | Output pack (required). `MIGRATION_REPORT.md` is written in the same folder.                                                                                                                                           |
+| `--loader-version <version>` | Target loader version written into the pack, or `latest` to look it up (Fabric/Quilt meta, NeoForge/Forge Maven; needs the network). Needed unless the source pack already uses the same loader and Minecraft version. |
+| `--include-alternatives`     | Include the best alternative for each mod without a version. It stays flagged as a suggestion in the report.                                                                                                           |
+| `--dry-run`                  | Show what would be done; write nothing.                                                                                                                                                                                |
+| `--force`                    | Overwrite `--out` if it exists.                                                                                                                                                                                        |
 
 ## Environment variables
 

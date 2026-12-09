@@ -20,6 +20,11 @@ export function isSafeRelativePath(path: string): boolean {
   return !path.split(/[\\/]/).includes('..');
 }
 
+// Pack de ressources ou shader de l'index : cherché sur Modrinth comme un mod (par son hash).
+export function isContentZipPath(path: string): boolean {
+  return /^(resourcepacks|shaderpacks)\/[^/]+\.zip$/i.test(path);
+}
+
 export function isModJarPath(path: string): boolean {
   return /^mods\/[^/]+\.jar$/i.test(path);
 }
@@ -79,14 +84,18 @@ export function parseMrpack(data: Uint8Array, label = 'mrpack'): ModPack {
       ? { client: asString(env.client), server: asString(env.server) }
       : undefined;
 
+    const isContent = isContentZipPath(path);
     if (!isModJarPath(path)) {
-      // Fichier non-mod (resource pack, shader…) : conservé tel quel pour la migration.
-      otherFiles.push(path);
+      // Fichier non-mod : conservé tel quel pour la migration, sauf si un pack de ressources ou un
+      // shader trouvé sur Modrinth le remplace.
       indexFiles.push({ path, hashes, downloads, fileSize, env: fileEnv });
-      continue;
+      if (!isContent) {
+        otherFiles.push(path);
+        continue;
+      }
     }
     mods.push({
-      fileName: path.slice('mods/'.length),
+      fileName: path.slice(path.indexOf('/') + 1),
       path,
       origin: 'index',
       hashes,

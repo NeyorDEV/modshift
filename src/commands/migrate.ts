@@ -1,4 +1,5 @@
 import { readFile, stat, writeFile } from 'node:fs/promises';
+import { fetchLatestLoaderVersion } from '../loaders/latestVersion.js';
 import { invalidLoaderVersionMessage, isValidLoaderVersion } from '../loaders/loaderVersion.js';
 import { basename, dirname, join, resolve } from 'node:path';
 import { analyzePack } from '../core/engine.js';
@@ -90,8 +91,26 @@ export async function runMigrate(
 
   // Vérifié avant toute requête (y compris CurseForge) : sans version de loader, le pack
   // généré serait inutilisable.
-  const explicitLoaderVersion = options.loaderVersion ?? config.target?.loaderVersion;
+  let explicitLoaderVersion = options.loaderVersion ?? config.target?.loaderVersion;
   const loaderVersionSource = options.loaderVersion ? 'option' : 'config';
+  if (explicitLoaderVersion?.toLowerCase() === 'latest') {
+    if (options.offline)
+      throw new UsageError('--loader-version latest needs the network (not --offline).');
+    session.logger.info(`Looking up the latest ${target.loader} version…`);
+    explicitLoaderVersion = await fetchLatestLoaderVersion(
+      target.loader,
+      target.minecraftVersion,
+      io.fetch ?? fetch,
+    ).catch((error: unknown) => {
+      throw new UsageError(`Cannot look up the latest ${target.loader} version: ${String(error)}`);
+    });
+    if (!explicitLoaderVersion) {
+      throw new UsageError(
+        `No ${target.loader} version found for Minecraft ${target.minecraftVersion}: pass --loader-version <version>.`,
+      );
+    }
+    session.logger.info(`Using ${target.loader} ${explicitLoaderVersion}.`);
+  }
   if (explicitLoaderVersion !== undefined && !isValidLoaderVersion(explicitLoaderVersion)) {
     throw new UsageError(invalidLoaderVersionMessage(explicitLoaderVersion));
   }

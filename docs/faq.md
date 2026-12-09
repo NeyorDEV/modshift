@@ -8,8 +8,8 @@ your worlds before opening them with a new version.
 
 **Why does `migrate` ask for `--loader-version`?**
 A `.mrpack` must name the exact loader version. ModShift reuses the source pack's version when the
-loader and Minecraft version do not change. Otherwise, pick one on the loader's website, or set
-`target.loaderVersion` in the config.
+loader and Minecraft version do not change. Otherwise, pass `--loader-version latest` to look up
+the newest one, pick one on the loader's website, or set `target.loaderVersion` in the config.
 
 **Why are some mods "not found" although they exist?**
 The file may come from another site (CurseForge, GitHub) or have been modified, so its hash is

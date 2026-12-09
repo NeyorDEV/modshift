@@ -42,7 +42,10 @@ describe('--side', () => {
     expect(io.exitCode).toBeUndefined();
     const migrated = parseMrpack(new Uint8Array(await readFile(out)), 'out.mrpack');
     // Sodium et Mod Menu sont client-only ; Cloth Config n'était requis que par Sodium.
-    expect(migrated.mods.map((m) => m.path)).toEqual(['mods/v2fapi.jar']);
+    expect(migrated.mods.map((m) => m.path)).toEqual([
+      'mods/v2fapi.jar',
+      'resourcepacks/faithful.zip',
+    ]);
     const report = await readFile(join(dir, 'MIGRATION_REPORT.md'), 'utf8');
     expect(report).toContain(
       'Not needed on a dedicated server (--side server): client-only according to Modrinth.',
@@ -53,7 +56,7 @@ describe('--side', () => {
   it('client: keeps every mod and flags those with an unknown side', async () => {
     const { out } = await migrate('--side', 'client');
     const migrated = parseMrpack(new Uint8Array(await readFile(out)), 'out.mrpack');
-    expect(migrated.mods).toHaveLength(4);
+    expect(migrated.mods).toHaveLength(5);
     const report = await readFile(join(dir, 'MIGRATION_REPORT.md'), 'utf8');
     expect(report).toContain(
       'Cloth Config API: client/server side unknown on Modrinth, kept; check whether a client needs it.',

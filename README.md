@@ -180,21 +180,22 @@ The web interface uses the same cache and options as the CLI (`--offline`, `--ca
 
 ### `analyze`
 
-| Option                  | Description                                               |
-| ----------------------- | --------------------------------------------------------- |
-| `-f, --format <format>` | `table` (default), `json` or `markdown` (`md`).           |
-| `-o, --output <file>`   | Write the report to a file instead of stdout.             |
-| `--no-color`            | Plain table without colors (`NO_COLOR` is also honoured). |
+| Option                  | Description                                                                                                    |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `-f, --format <format>` | `table` (default), `json` or `markdown` (`md`).                                                                |
+| `-o, --output <file>`   | Write the report to a file instead of stdout.                                                                  |
+| `--no-color`            | Plain table without colors (`NO_COLOR` is also honoured).                                                      |
+| `--fail-on <statuses>`  | Exit with code 1 if a mod has one of these statuses (comma-separated, e.g. `not-found,alternative-suggested`). |
 
 ### `migrate`
 
-| Option                       | Description                                                                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `--out <file.mrpack>`        | Output pack (required). `MIGRATION_REPORT.md` is written in the same folder.                                                   |
-| `--loader-version <version>` | Target loader version written into the pack. Needed unless the source pack already uses the same loader and Minecraft version. |
-| `--include-alternatives`     | Include the best alternative for each mod without a version. It stays flagged as a suggestion in the report.                   |
-| `--dry-run`                  | Show what would be done; write nothing.                                                                                        |
-| `--force`                    | Overwrite `--out` if it exists.                                                                                                |
+| Option                       | Description                                                                                                                                                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--out <file.mrpack>`        | Output pack (required). `MIGRATION_REPORT.md` is written in the same folder.                                                                                                                                           |
+| `--loader-version <version>` | Target loader version written into the pack, or `latest` to look it up (Fabric/Quilt meta, NeoForge/Forge Maven; needs the network). Needed unless the source pack already uses the same loader and Minecraft version. |
+| `--include-alternatives`     | Include the best alternative for each mod without a version. It stays flagged as a suggestion in the report.                                                                                                           |
+| `--dry-run`                  | Show what would be done; write nothing.                                                                                                                                                                                |
+| `--force`                    | Overwrite `--out` if it exists.                                                                                                                                                                                        |
 
 ### Environment variables
 
@@ -482,8 +483,8 @@ your worlds before opening them with a new version.
 
 **Why does `migrate` ask for `--loader-version`?**
 A `.mrpack` must name the exact loader version. ModShift reuses the source pack's version when the
-loader and Minecraft version do not change. Otherwise, pick one on the loader's website, or set
-`target.loaderVersion` in the config.
+loader and Minecraft version do not change. Otherwise, pass `--loader-version latest` to look up
+the newest one, pick one on the loader's website, or set `target.loaderVersion` in the config.
 
 **Why are some mods "not found" although they exist?**
 The file may come from another site (CurseForge, GitHub) or have been modified, so its hash is

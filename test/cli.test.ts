@@ -44,7 +44,29 @@ describe('cli', () => {
     expect(io.out).toContain(
       'Summary: 1 compatible, 2 update found, 1 alternative suggested, 2 not found',
     );
-    expect(io.err).toContain('Loaded 6 mod(s)');
+    expect(io.err).toContain('Loaded 7 mod(s)');
+  });
+
+  it('analyze --fail-on sets exit code 1 when a listed status is present', async () => {
+    const args = [
+      'analyze',
+      packPath,
+      '--mc',
+      '1.21.1',
+      '--loader',
+      'fabric',
+      '--cache-dir',
+      join(dir, 'cache'),
+    ];
+    const failing = createIo();
+    await run(failing, ...args, '--fail-on', 'not-found,update-found');
+    expect(failing.exitCode).toBe(1);
+    const alsoFailing = createIo();
+    await run(alsoFailing, ...args, '--fail-on', 'compatible');
+    expect(alsoFailing.exitCode).toBe(1);
+    const bad = createIo();
+    await run(bad, ...args, '--fail-on', 'nope');
+    expect(bad.err).toContain('Invalid --fail-on status "nope"');
   });
 
   it('analyze --format json writes machine-readable output', async () => {
@@ -139,7 +161,7 @@ describe('cli', () => {
     );
     expect(io.exitCode).toBe(1);
     expect(io.err).toMatch(
-      /error: Offline mode: the cache has no entry for the hash lookup of 6 file\(s\) \(https:\/\/api\.modrinth\.com\/v2\/version_files\)\nhint: Run the same command once without --offline/,
+      /error: Offline mode: the cache has no entry for the hash lookup of 7 file\(s\) \(https:\/\/api\.modrinth\.com\/v2\/version_files\)\nhint: Run the same command once without --offline/,
     );
   });
 
